@@ -1,0 +1,23 @@
+{
+  "inkVersion": 21,
+  "root": [
+    "ev", 10, {"VAR=": "coins", "re": false}, "/ev",
+    "^Welcome to MoonInk! You have ", "ev", {"VAR?": "coins"}, "out", "/ev", "^ coins.", "\n",
+    "ev", "^Buy a potion (5 coins)", "/ev", {"*": "c-0", "flg": 4},
+    "ev", "^Leave the shop", "/ev", {"*": "c-1", "flg": 4},
+    "done",
+    {
+      "c-0": [
+        "ev", {"VAR?": "coins"}, 5, "-", {"VAR=": "coins", "re": true}, "/ev",
+        "^You bought a potion! Coins left: ", "ev", {"VAR?": "coins"}, "out", "/ev", "\n",
+        "done",
+        {"#f": 5}
+      ],
+      "c-1": [
+        "^You left the shop safely.", "\n",
+        "done",
+        {"#f": 5}
+      ]
+    }
+  ]
+}

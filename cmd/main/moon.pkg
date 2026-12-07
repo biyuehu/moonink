@@ -1,5 +1,5 @@
-// import {
-//   "himeno/moonink" @lib,
-// }
+import {
+  "himeno/moonink",
+}
 
 pkgtype(kind: "executable")
