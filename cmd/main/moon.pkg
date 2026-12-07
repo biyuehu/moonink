@@ -1,5 +1,6 @@
 import {
-  "himeno/moonink",
+  "himeno/moonink/runtime",
+  "himeno/moonink/compiler",
 }
 
 pkgtype(kind: "executable")

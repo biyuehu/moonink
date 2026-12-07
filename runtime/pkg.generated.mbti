@@ -1,0 +1,207 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "himeno/moonink/runtime"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn eval_native_call(String, Array[RuntimeObject]) -> Unit raise InkError
+
+pub fn parse_ink_json(String) -> Container raise InkError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror InkError {
+  InvalidJson(String)
+  UnsupportedVersion(Int32)
+  InvalidPath(String)
+  RuntimeError(String)
+  InvalidChoiceIndex(Int32)
+  InvalidState(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CallStackElement {
+  mut current_pointer : Pointer
+  mut in_expression_evaluation : Bool
+  temporary_variables : Map[String, Value]
+  push_type : PushPopType
+}
+pub fn CallStackElement::clone(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Choice {
+  text : String
+  index : Int32
+  target_path : Path
+  thread_at_generation : Thread
+  tags : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ChoicePoint {
+  path_on_choice : Path
+  has_condition : Bool
+  has_start_content : Bool
+  has_choice_only_content : Bool
+  once_only : Bool
+  is_invisible_default : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Container {
+  name : String?
+  content : Array[RuntimeObject]
+  named_content : Map[String, Container]
+  visits_should_be_counted : Bool
+  turn_index_should_be_counted : Bool
+  counting_at_start_only : Bool
+}
+pub fn Container::new(name? : String?, content? : Array[RuntimeObject], named_content? : Map[String, Self], visits_should_be_counted? : Bool, turn_index_should_be_counted? : Bool, counting_at_start_only? : Bool) -> Self
+pub fn Container::resolve_pointer(Self, Path) -> (Path, Self, Int32)?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ControlCommand {
+  EvalStart
+  EvalOutput
+  EvalEnd
+  Duplicate
+  PopEvaluatedValue
+  PopFunction
+  PopTunnel
+  BeginString
+  EndString
+  NoOp
+  ChoiceCount
+  Turns
+  TurnsSince
+  ReadCount
+  Random
+  SeedRandom
+  VisitIndex
+  SequenceShuffleIndex
+  StartThread
+  Done
+  End
+  BeginTag
+  EndTag
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Divert {
+  target_path : Path?
+  variable_divert_name : String?
+  pushes_to_stack : Bool
+  stack_push_type : PushPopType
+  is_external : Bool
+  external_args : Int32
+  is_conditional : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Path {
+  components : Array[PathComponent]
+  is_relative : Bool
+}
+pub fn Path::append(Self, PathComponent) -> Self
+pub fn Path::from_string(String) -> Self
+pub fn Path::resolve(Self, Self) -> Self
+pub fn Path::root() -> Self
+pub fn Path::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PathComponent {
+  Index(Int32)
+  Name(String)
+  Parent
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pointer {
+  path : Path
+  index : Int32
+}
+pub fn Pointer::is_null(Self) -> Bool
+pub fn Pointer::null() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PushPopType {
+  Tunnel
+  Function
+  FunctionEvaluationFromGame
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RuntimeObject {
+  Val(Value)
+  Container(Container)
+  Divert(Divert)
+  Control(ControlCommand)
+  ChoicePoint(ChoicePoint)
+  VarRef(name~ : String, path_for_count~ : Path?)
+  VarAssign(name~ : String, is_new_decl~ : Bool, is_global~ : Bool)
+  NativeCall(String)
+  Glue
+  Void
+  Tag(String)
+}
+
+pub(all) struct Story {
+  root_container : Container
+  state : StoryState
+}
+pub fn Story::can_continue(Self) -> Bool
+pub fn Story::choose_choice_index(Self, Int32) -> Unit raise InkError
+pub fn Story::choose_path_string(Self, String) -> Unit raise InkError
+pub fn Story::continue_maximally(Self) -> String raise InkError
+pub fn Story::continue_story(Self) -> String raise InkError
+pub fn Story::current_choices(Self) -> Array[Choice]
+pub fn Story::current_tags(Self) -> Array[String]
+pub fn Story::from_json(String) -> Self raise InkError
+pub fn Story::load_state_json(Self, String) -> Unit raise InkError
+pub fn Story::save_state_json(Self) -> String
+
+pub(all) struct StoryState {
+  output_stream : Array[RuntimeObject]
+  evaluation_stack : Array[RuntimeObject]
+  threads : Array[Thread]
+  global_variables : Map[String, Value]
+  visit_counts : Map[String, Int32]
+  turn_indices : Map[String, Int32]
+  current_choices : Array[Choice]
+  current_tags : Array[String]
+  mut current_turn_index : Int32
+  mut diverted_pointer : Pointer?
+  mut story_seed : Int32
+  mut previous_random : Int32
+  mut did_safe_exit : Bool
+}
+pub fn StoryState::current_element(Self) -> CallStackElement
+pub fn StoryState::current_pointer(Self) -> Pointer
+pub fn StoryState::current_thread(Self) -> Thread
+pub fn StoryState::new() -> Self
+pub fn StoryState::set_current_pointer(Self, Pointer) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Thread {
+  callstack : Array[CallStackElement]
+  thread_index : Int32
+  mut previous_pointer : Pointer
+}
+pub fn Thread::clone(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Int(Int32)
+  Float(Double)
+  String(String)
+  Bool(Bool)
+  DivertTarget(Path)
+  VariablePointer(String, Int32)
+}
+
+// Type aliases
+
+// Traits

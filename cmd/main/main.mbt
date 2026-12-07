@@ -24,7 +24,7 @@ fn main {
     #|    }
     #|  ]
     #|}
-  let story = @moonink.Story::from_json(demo_json) catch {
+  let story = @runtime.Story::from_json(demo_json) catch {
     _ => {
       println("Error loading story")
       return
